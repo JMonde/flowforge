@@ -1,0 +1,79 @@
+version: '3.8'
+
+# ============================================
+# FlowForge Docker Compose - Mock Mode
+# ============================================
+# This configuration runs ONLY mock services for demo/development.
+# All data is in-memory with optional localStorage persistence.
+# 
+# For production-ready setup with real Kafka, PostgreSQL, etc.,
+# use docker-compose.full.yml
+# ============================================
+
+services:
+  # ============================================
+  # Web Frontend (Next.js)
+  # ============================================
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://api:8000
+      - NEXT_PUBLIC_ENABLE_MOCKS=true
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+    depends_on:
+      - api
+    networks:
+      - flowforge-network
+
+  # ============================================
+  # API Backend (FastAPI)
+  # ============================================
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - MOCK_DB=true
+      - MOCK_AUTH=true
+      - MOCK_KAFKA=true
+      - MOCK_WORKERS=true
+      - SEED_DATA=true
+    volumes:
+      - ./apps/api:/app
+      - /app/node_modules
+    networks:
+      - flowforge-network
+
+  # ============================================
+  # Worker (Background Processing)
+  # ============================================
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    environment:
+      - MOCK_DB=true
+      - MOCK_KAFKA=true
+      - WORKER_CONCURRENCY=2
+    volumes:
+      - ./apps/worker:/app
+      - /app/node_modules
+    depends_on:
+      - api
+    networks:
+      - flowforge-network
+
+networks:
+  flowforge-network:
+    driver: bridge

@@ -1,0 +1,10 @@
+{
+  "name": "@flowforge/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FlowForge API has been migrated to Next.js API routes in @flowforge/web",
+  "scripts": {
+    "deprecated": "echo 'This package is deprecated. API routes are now in apps/web/src/app/api/'"
+  },
+  "deprecated": "This package is deprecated. API routes have been migrated to Next.js API routes in @flowforge/web"
+}

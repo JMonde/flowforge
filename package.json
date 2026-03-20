@@ -1,0 +1,36 @@
+{
+  "name": "flowforge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Visual Streaming Data Pipeline Builder",
+  "scripts": {
+    "dev": "pnpm --filter @flowforge/web dev",
+    "dev:all": "pnpm -r dev",
+    "dev:web": "pnpm --filter @flowforge/web dev",
+    "dev:worker": "pnpm --filter @flowforge/worker dev",
+    "dev:api": "pnpm --filter @flowforge/api dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter @flowforge/web build",
+    "build:api": "pnpm --filter @flowforge/api build",
+    "test": "pnpm -r test",
+    "test:web": "pnpm --filter @flowforge/web test",
+    "test:api": "pnpm --filter @flowforge/api test",
+    "test:e2e": "pnpm --filter @flowforge/web test:e2e",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "seed": "pnpm --filter @flowforge/web seed"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "prettier": "^3.2.0",
+    "eslint": "^8.57.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

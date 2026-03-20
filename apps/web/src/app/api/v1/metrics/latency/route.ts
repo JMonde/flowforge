@@ -1,0 +1,51 @@
+// ============================================
+// Latency Metrics API Route
+// ============================================
+
+import { NextRequest, NextResponse } from 'next/server';
+import { mockDb } from '@/lib/mock-db';
+
+export async function GET(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const pipelineId = searchParams.get('pipeline_id');
+    const startTime = searchParams.get('start_time');
+    const endTime = searchParams.get('end_time');
+
+    // Default time range: last hour
+    const start = startTime ? new Date(startTime) : new Date(Date.now() - 3600000);
+    const end = endTime ? new Date(endTime) : new Date();
+
+    const records = await mockDb.findMany('metrics', (record) => {
+      if (pipelineId && record.pipeline_id !== pipelineId) {
+        return false;
+      }
+      if (!['latency_p99', 'latency_avg'].includes(record.metric_name)) {
+        return false;
+      }
+      const recordTime = record.timestamp ? new Date(record.timestamp) : null;
+      if (recordTime && (recordTime < start || recordTime > end)) {
+        return false;
+      }
+      return true;
+    });
+
+    const data = records.map((r) => ({
+      timestamp: r.timestamp || new Date().toISOString(),
+      metricName: r.metric_name,
+      value: r.metric_value,
+      labels: { pipeline_id: r.pipeline_id || '' },
+    }));
+
+    // Sort by timestamp
+    data.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+
+    return NextResponse.json({ data });
+  } catch (error) {
+    console.error('Get latency metrics error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@flowforge/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python worker.py",
+    "build": "python -m compileall .",
+    "start": "python worker.py",
+    "lint": "ruff check .",
+    "format": "ruff format .",
+    "install:python": "pip install -r requirements.txt"
+  }
+}
